@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Holiday Guard: check your send dates before you send</title>
+<meta name="description" content="Check planned cold email send dates against public holidays and weekends, country by country. Runs in your browser. Nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="sign">
+    <img src="assets/sign.webp" alt="" width="1400" height="484">
+    <div class="sign-text">
+      <h1>Holiday Guard</h1>
+      <p>Check your send dates before you send</p>
+    </div>
+  </header>
+
+  <noscript><p class="problem">This page needs JavaScript to run. It does not load anything from the internet.</p></noscript>
+
+  <form id="form" class="card form" novalidate autocomplete="off">
+    <div class="field">
+      <label for="countries">Which country are you sending to?</label>
+      <div class="slot"><input id="countries" type="text" maxlength="600" spellcheck="false" placeholder="United States"></div>
+    </div>
+    <div class="dates">
+      <div>
+        <label for="from">From</label>
+        <div class="slot"><input id="from" type="date"></div>
+      </div>
+      <div>
+        <label for="to">To</label>
+        <div class="slot"><input id="to" type="date"></div>
+      </div>
+    </div>
+    <details class="csv">
+      <summary>Have a lead file?</summary>
+      <input id="file" type="file" accept=".csv,text/csv" aria-label="Lead file, CSV with a country column">
+      <p class="hint">CSV with a "country" column. Read in your browser, nothing is uploaded. Only the country column is looked at.</p>
+      <p class="file-status" id="fileStatus" role="status"></p>
+    </details>
+    <button type="submit" class="primary">Check my dates</button>
+    <p class="problem" id="problem" role="alert" hidden></p>
+  </form>
+
+  <section id="results" aria-label="Your plan" hidden>
+    <div class="stage">
+      <img class="guard" id="guard" src="assets/guard-idle.webp" alt="A snowman guard holding a lantern" width="420" height="531">
+      <div class="globe-wrap">
+        <div class="globe" id="globe">
+          <img class="globe-img" src="assets/globe.webp" alt="A snow globe with a small village inside" width="872" height="911">
+          <canvas id="globeFlakes" class="flakes" aria-hidden="true"></canvas>
+          <div class="face" id="face" aria-live="polite">
+            <p class="face-date" id="faceDate"></p>
+            <p class="face-row send" id="rowSend"><img src="assets/door-clear.webp" alt="" width="360" height="355"><span id="faceSend"></span></p>
+            <p class="face-row skip" id="rowSkip"><img src="assets/door-off.webp" alt="" width="360" height="359"><span id="faceSkip"></span></p>
+            <p class="face-note" id="faceNote"></p>
+          </div>
+        </div>
+      </div>
+      <p class="globe-cap"><b>Send</b>: not a holiday or weekend there. &nbsp; <b>Skip</b>: a holiday or weekend there.</p>
+    </div>
+
+    <div id="cal" class="cal panel" role="group" aria-label="Pick a day"></div>
+
+    <div class="panel detail" aria-live="polite">
+      <h2 id="detailTitle"></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Country</th><th scope="col">Verdict</th><th scope="col">Why</th><th scope="col">Next clear day</th><th scope="col" id="leadsHead" hidden>Leads</th></tr></thead>
+          <tbody id="detailBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel howto" aria-labelledby="howto-title">
+    <h2 id="howto-title">How to read this</h2>
+    <ul>
+      <li><img src="assets/door-clear.webp" alt="" width="360" height="355"><span><b>Open green door:</b> every country you picked is fine to send to that day.</span></li>
+      <li><img src="assets/door-part.webp" alt="" width="360" height="359"><span><b>Half-open gold door:</b> some countries are off. The number says how many. Click the day to see which.</span></li>
+      <li><img src="assets/door-off.webp" alt="" width="360" height="359"><span><b>Locked door:</b> every country is off that day.</span></li>
+      <li><img src="assets/guard-send.webp" alt="" width="420" height="544"><span><b>The snowman:</b> thumbs up when everyone is clear, a stop hand when everyone is off, lantern in hand when it is mixed.</span></li>
+      <li><img src="assets/moon.webp" alt="" width="345" height="360"><span><b>Moon:</b> that holiday follows the moon, so the real date can move by a day. Confirm locally.</span></li>
+    </ul>
+    <p class="howto-tip">Click any day to see each country, the reason, and the next day you can send. With one country you only see open and locked doors.</p>
+  </section>
+
+  <footer class="foot">
+    <p>Public holidays and weekends only. No regional holidays, no time zones, and "clear" does not mean people are at their desks.</p>
+    <p id="dataLine"></p>
+    <p>Command-line version: <a href="https://github.com/raoashwini21/gtm-coding-agent" rel="noopener noreferrer">gtm-coding-agent</a>, built on <a href="https://github.com/shawnla90/gtm-coding-agent" rel="noopener noreferrer">Shawn Tenam's repo</a>. Data from <a href="https://github.com/vacanza/holidays" rel="noopener noreferrer">python-holidays</a>.</p>
+  </footer>
+</main>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
