@@ -154,6 +154,23 @@
     return codes.length > 3 ? shown + " +" + (codes.length - 3) : shown;
   }
 
+  // Skipped countries grouped by the day they are back, e.g. "Germany, Brazil (28 Dec); Saudi (27 Dec)".
+  // Shows 3 countries, then "+N more" (the table has the rest).
+  function skipList(s) {
+    var back = {};
+    state.rows.forEach(function (r) { if (r.date === s.date) back[r.country] = r.next_clear || ""; });
+    var groups = [], byDate = {};
+    s.skip.slice(0, 3).forEach(function (code) {
+      var d = back[code];
+      if (!(d in byDate)) { byDate[d] = { date: d, names: [] }; groups.push(byDate[d]); }
+      byDate[d].names.push(faceName(code));
+    });
+    var text = groups.map(function (g) {
+      return g.names.join(", ") + (g.date ? " (" + shortDM(g.date).replace(" ", "\u00a0") + ")" : "");
+    }).join("; ");
+    return s.skip.length > 3 ? text + " +" + (s.skip.length - 3) + " more" : text;
+  }
+
   function setGuard(s, total) {
     var pose = s.skip.length === 0 ? "send" : (s.clear.length === 0 ? "skip" : "idle");
     var g = $("guard"), alt = { send: "The snowman guard gives a thumbs up", skip: "The snowman guard holds up a stop hand", idle: "A snowman guard holding a lantern" };
@@ -168,7 +185,7 @@
     $("rowSend").hidden = s.clear.length === 0;
     $("rowSkip").hidden = s.skip.length === 0;
     $("faceSend").textContent = "Send: " + codeList(s.clear, total);
-    $("faceSkip").textContent = "Skip: " + codeList(s.skip, total);
+    $("faceSkip").textContent = "Skip: " + (total > 1 ? skipList(s) : codeList(s.skip, total));
     setGuard(s, total);
     var note = "";
     if (total === 1 && s.skip.length) {
